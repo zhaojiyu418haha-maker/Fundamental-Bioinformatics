@@ -48,6 +48,8 @@ router.MapGet("/api/status", context => context.WriteJsonAsync(new
 var views = new ViewRenderer(
     Path.Combine(AppContext.BaseDirectory, "Views"));
 
+var imageUploads = new ImageUploadService(options.WebRootPath);
+
 var cardRepository = new CardRepository(
     DatabaseOptions.GetConnectionString());
 
@@ -312,8 +314,25 @@ router.MapPost("/admin/cards/create", async context =>
         return;
     }
 
-    var form = await context.ReadFormValuesAsync();
+    var (form, imageFile) = await AdminFormReader.ReadAsync(context);
+    var preparedImage = imageUploads.Prepare(imageFile);
+
+    if (preparedImage.RelativePath is not null)
+    {
+        form["image_path"] = new List<string> { preparedImage.RelativePath };
+    }
+
     var input = AdminCardFormParser.Parse(form, id: null);
+
+    if (preparedImage.Error is not null)
+    {
+        input = input with
+        {
+            Error = input.Error is null
+                ? preparedImage.Error
+                : input.Error + " " + preparedImage.Error,
+        };
+    }
 
     if (input.Error is null
         && await cardRepository.SlugExistsAsync(input.Card.Slug))
@@ -343,6 +362,7 @@ router.MapPost("/admin/cards/create", async context =>
         .Select(tribeId => new Tribe { Id = tribeId })
         .ToList();
 
+    await imageUploads.SaveAsync(preparedImage);
     await cardRepository.CreateAsync(input.Card);
     await context.RedirectAsync("/admin/cards");
 });
@@ -355,12 +375,29 @@ router.MapPost("/admin/cards/edit", async context =>
         return;
     }
 
-    var form = await context.ReadFormValuesAsync();
+    var (form, imageFile) = await AdminFormReader.ReadAsync(context);
+    var preparedImage = imageUploads.Prepare(imageFile);
+
+    if (preparedImage.RelativePath is not null)
+    {
+        form["image_path"] = new List<string> { preparedImage.RelativePath };
+    }
+
     var id = int.TryParse(GetFormValue(form, "id"), out var parsedId)
         ? parsedId
         : 0;
 
     var input = AdminCardFormParser.Parse(form, id);
+
+    if (preparedImage.Error is not null)
+    {
+        input = input with
+        {
+            Error = input.Error is null
+                ? preparedImage.Error
+                : input.Error + " " + preparedImage.Error,
+        };
+    }
 
     if (input.Error is null
         && await cardRepository.SlugExistsAsync(input.Card.Slug, id))
@@ -404,6 +441,7 @@ router.MapPost("/admin/cards/edit", async context =>
         .Select(tribeId => new Tribe { Id = tribeId })
         .ToList();
 
+    await imageUploads.SaveAsync(preparedImage);
     await cardRepository.UpdateAsync(existing);
     await context.RedirectAsync("/admin/cards");
 });

@@ -13,7 +13,10 @@ public sealed record HttpServerOptions
 
     public string WebRootPath { get; init; } = Path.Combine(AppContext.BaseDirectory, "wwwroot");
 
-    public string Prefix => $"http://{Host}:{Port}/";
+    public string Prefix => $"http://{NormalizeHost(Host)}:{Port}/";
+
+    private static string NormalizeHost(string host)
+        => host is "0.0.0.0" or "::" ? "+" : host;
 
     public static HttpServerOptions Parse(string[] args)
     {

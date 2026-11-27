@@ -80,6 +80,62 @@ public sealed class RequestContext
             StringComparer.OrdinalIgnoreCase);
     }
 
+    public async Task<MultipartFormData> ReadMultipartFormAsync(
+        CancellationToken cancellationToken = default)
+    {
+        const int maxBodyBytes = 16 * 1024 * 1024;
+
+        if (Request.ContentLength64 > maxBodyBytes)
+        {
+            throw new InvalidDataException("Request body is too large.");
+        }
+
+        var contentType = Request.ContentType ?? string.Empty;
+        var boundary = GetMultipartBoundary(contentType);
+
+        if (boundary is null)
+        {
+            throw new InvalidDataException("Multipart boundary was not found.");
+        }
+
+        using var memory = new MemoryStream();
+        await Request.InputStream.CopyToAsync(memory, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (memory.Length > maxBodyBytes)
+        {
+            throw new InvalidDataException("Request body is too large.");
+        }
+
+        return MultipartFormParser.Parse(memory.ToArray(), boundary);
+    }
+
+    private static string? GetMultipartBoundary(string contentType)
+    {
+        const string marker = "boundary=";
+        var index = contentType.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var boundary = contentType[(index + marker.Length)..].Trim();
+
+        if (boundary.StartsWith('"') && boundary.EndsWith('"') && boundary.Length >= 2)
+        {
+            boundary = boundary[1..^1];
+        }
+
+        var semicolon = boundary.IndexOf(';');
+        if (semicolon >= 0)
+        {
+            boundary = boundary[..semicolon].Trim();
+        }
+
+        return string.IsNullOrWhiteSpace(boundary) ? null : boundary;
+    }
+
     public string? GetCookie(string name)
         => Request.Cookies[name]?.Value;
 

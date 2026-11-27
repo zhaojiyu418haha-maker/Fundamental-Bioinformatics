@@ -22,4 +22,4 @@ ENV PORT=5080
 
 EXPOSE 5080
 
-ENTRYPOINT ["dotnet", "BattlegroundsGallery.Web.dll", "--host", "0.0.0.0", "--port", "5080"]
+ENTRYPOINT ["dotnet", "BattlegroundsGallery.Web.dll", "--host", "+", "--port", "5080"]

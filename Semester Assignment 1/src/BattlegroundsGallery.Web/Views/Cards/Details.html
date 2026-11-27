@@ -142,6 +142,20 @@
         max-width: 360px;
         margin: 0 auto;
       }
+      .details-description p {
+          margin: 0 0 12px;
+      }
+
+      .details-description ul,
+      .details-description ol {
+          padding-left: 24px;
+      }
+
+      .details-description blockquote {
+          border-left: 4px solid #c9b18a;
+          margin-left: 0;
+          padding-left: 14px;
+      }
     }
   </style>
 </head>
@@ -161,7 +175,7 @@
       <section class="details-info">
         <p class="details-eyebrow">BATTLEGROUNDS MINION</p>
         <h1>{{ model.Name }}</h1>
-        <p class="details-description">{{ model.Description }}</p>
+        <div class="details-description">{{{ model.Description }}}</div>
 
         <div class="details-stats">
           <div class="details-stat">

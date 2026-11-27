@@ -20,7 +20,7 @@ public static partial class AdminCardFormParser
             Id = id ?? 0,
             Slug = Get(form, "slug").Trim().ToLowerInvariant(),
             Name = Get(form, "name").Trim(),
-            Description = Get(form, "description").Trim(),
+            Description = HtmlSanitizer.Sanitize(Get(form, "description")),
             ImagePath = Get(form, "image_path").Trim(),
         };
 
@@ -36,7 +36,9 @@ public static partial class AdminCardFormParser
             errors.Add("卡牌名称格式不正确，长度应为 1–100 个字符。");
         }
 
-        if (card.Description.Length is < 1 or > 2000)
+        var descriptionText = HtmlSanitizer.ToPlainText(card.Description);
+
+        if (descriptionText.Length is < 1 or > 2000)
         {
             errors.Add("描述长度应为 1–2000 个字符。");
         }
