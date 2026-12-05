@@ -1,4 +1,5 @@
-﻿{
-  "prefixes": [ "http://127.0.0.1:8888/" ],
-  "defaultPage": "SearcherFinder/index.html"
+{
+  "Port": 9999,
+  "Path": "connection",
+  "PublicDirectoryPath": "static"
 }

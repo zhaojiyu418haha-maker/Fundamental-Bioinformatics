@@ -1,8 +1,8 @@
-﻿namespace MiniHttpServer;
-
-public sealed class ServerSettings
+public class ServerSettings
 {
-    public string[] Prefixes { get; set; } = Array.Empty<string>();
+    public int Port { get; set; }
 
-    public string DefaultPage { get; set; } = "SearcherFinder/index.html";
+    public string Path { get; set; } = string.Empty;
+
+    public string PublicDirectoryPath { get; set; } = "static";
 }

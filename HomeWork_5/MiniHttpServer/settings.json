@@ -1,0 +1,14 @@
+  {
+    "Port": 9999,
+    "Path": "connection",
+    "PublicDirectoryPath": "static",
+    "Smtp": {
+      "Host": "",
+      "Port": 587,
+      "User": "",
+      "Password": "",
+      "FromName": "MiniHttpServer Demo",
+      "To": ""
+    }
+  }
+

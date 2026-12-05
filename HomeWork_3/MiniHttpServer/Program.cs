@@ -1,24 +1,30 @@
-﻿using System.Text;
-using MiniHttpServer;
+using System.Net;
+using System.Text;
+using System.Text.Json;
 
-Console.OutputEncoding = Encoding.UTF8;
+//实行单例化设置，进入ConfigurationManager文件
+ServerSettings settings = ConfigurationManager.Instance.Settings;
 
-var settingsPath = Path.Combine(AppContext.BaseDirectory, "settings.json");
-var settings = ConfigurationManager.Load(settingsPath);
+HttpServer server = new HttpServer(settings);
 
-var server = new HttpServer(settings);
-server.Start();
 
-Console.WriteLine("Enter 'stop' to stop the server.");
 
-while (true)
+
+try
 {
-    var command = Console.ReadLine();
-    if (string.Equals(command?.Trim(), "stop", StringComparison.OrdinalIgnoreCase))
+    server.Start();
+    Console.WriteLine("Введите stop для остановки.");
+
+    while (Console.ReadLine() != "stop")
     {
-        break;
     }
 }
+catch (Exception ex)
+{
+    Console.WriteLine($"Ошибка: {ex.Message}");
+}
 
-server.Stop();
-Console.WriteLine("Application finished.");
+finally
+{
+    server.Stop();
+}
