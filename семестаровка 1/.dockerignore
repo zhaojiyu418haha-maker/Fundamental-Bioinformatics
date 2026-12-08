@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+**/.dotnet-cli/
+**/TestResults/
+db/backup_before_cleanup.sql
