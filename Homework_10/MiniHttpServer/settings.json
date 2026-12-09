@@ -1,0 +1,15 @@
+{
+  "Port": 9999,
+  "Path": "connection",
+  "PublicDirectoryPath": "static",
+  "ConnectionString": "Host=localhost;Port=5432;Database=OrisDb;Username=postgres;Password=zjy418haha",
+  "Smtp": {
+    "Host": "",
+    "Port": 587,
+    "User": "",
+    "Password": "",
+    "FromName": "MiniHttpServer Demo",
+    "To": ""
+  }
+}
+
